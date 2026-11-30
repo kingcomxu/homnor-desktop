@@ -448,6 +448,49 @@ internal class DataStore
         Save();
     }
 
+    public void SaveResume(string childId, Dictionary<string, object> data)
+    {
+        if (String.IsNullOrEmpty(childId)) throw new InvalidOperationException("缺少孩子 ID。");
+        if (data == null) throw new ArgumentNullException("data");
+        int index = -1;
+        string bestStamp = "";
+        for (int i = 0; i < _resumes.Length; i++)
+        {
+            Dictionary<string, object> row = J.Obj(_resumes[i]);
+            if (J.Str(J.Get(row, "child_id")) != childId) continue;
+            string stamp = J.Str(J.Get(row, "updated_at"));
+            if (String.CompareOrdinal(stamp, bestStamp) > 0) { index = i; bestStamp = stamp; }
+        }
+        string now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+        List<object> list = new List<object>(_resumes);
+        if (index >= 0)
+        {
+            Dictionary<string, object> updated = J.Obj(J.Clone(_resumes[index]));
+            updated["data"] = data;
+            updated["updated_at"] = now;
+            list[index] = updated;
+        }
+        else
+        {
+            list.Add(new Dictionary<string, object> {
+                { "_id", "resume_" + Guid.NewGuid().ToString("N") },
+                { "child_id", childId },
+                { "order", DefaultResumeOrder() },
+                { "data", data },
+                { "template", "standard" },
+                { "created_at", now },
+                { "updated_at", now }
+            });
+        }
+        _resumes = list.ToArray();
+        Save();
+    }
+
+    private static object[] DefaultResumeOrder()
+    {
+        return new object[] { "basic", "letter", "parent", "recommend", "study", "awards" };
+    }
+
     private string UniquePath(string path)
     {
         if (!File.Exists(path)) return path;

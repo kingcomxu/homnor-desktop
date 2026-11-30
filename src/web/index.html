@@ -123,10 +123,10 @@
     margin-top: 6px; color: #5c6780; font-size: 12px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .report-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: 24px; }
+  .report-wrap { padding-bottom: 24px; }
   .report-page {
+    display: block; margin: 0 auto 14px; height: auto;
     background: #ffffff; box-shadow: 0 4px 18px rgba(44, 62, 107, .12);
-    width: 100%; height: auto; display: block;
   }
   .report-empty { color: #5c6780; }
   .tabbar {
@@ -141,6 +141,71 @@
   .tabbar button.active {
     color: #2c3e6b; font-weight: 700; border-top-color: #2c3e6b;
     background: #f7f9fc;
+  }
+  .editor-mask {
+    position: fixed; inset: 0; z-index: 80; background: rgba(34, 48, 90, .36);
+    display: flex; align-items: center; justify-content: center; padding: 22px;
+  }
+  .editor-panel {
+    width: 980px; max-width: 100%; height: 720px; max-height: 100%;
+    background: #ffffff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 60px rgba(44, 62, 107, .28);
+    display: flex; flex-direction: column;
+  }
+  .editor-head {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border-bottom: 1px solid #d7dce8;
+  }
+  .editor-title { font-size: 17px; font-weight: 700; color: #22305a; }
+  .editor-sub { font-size: 12px; color: #5c6780; margin-top: 3px; }
+  .editor-head .btn { margin-left: auto; }
+  .editor-body { flex: 1; overflow: auto; padding: 16px 18px 26px; background: #f7f9fc; }
+  .editor-foot {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; border-top: 1px solid #d7dce8; background: #ffffff;
+  }
+  .editor-foot .editor-status { flex: 1; font-size: 12px; color: #5c6780; }
+  .e-group {
+    background: #ffffff; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(44, 62, 107, .06);
+  }
+  .e-group-title { font-size: 14px; font-weight: 700; color: #2c3e6b; margin-bottom: 10px; }
+  .e-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .e-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .e-field.full { grid-column: 1 / -1; }
+  .e-field label { font-size: 12px; color: #5c6780; }
+  .e-field input, .e-field select, .e-field textarea {
+    width: 100%; border: 1px solid #d7dce8; border-radius: 6px; padding: 7px 9px;
+    font-size: 13px; font-family: inherit; color: #2c3e6b; background: #ffffff; outline: none;
+  }
+  .e-field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+  .e-study-table { width: 100%; border-collapse: collapse; }
+  .e-study-table th { font-size: 12px; color: #5c6780; font-weight: 400; text-align: left; padding: 4px 6px; }
+  .e-study-table td { padding: 4px 6px; }
+  .e-study-table input {
+    width: 100%; border: 1px solid #d7dce8; border-radius: 6px; padding: 6px 8px;
+    font-size: 13px; font-family: inherit; color: #2c3e6b;
+  }
+  .e-row-op { color: #b4453c; cursor: pointer; font-size: 12px; white-space: nowrap; }
+  .e-add { margin-top: 10px; }
+  .e-empty { color: #8a93a8; font-size: 13px; padding: 6px 0; }
+  .e-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .e-award {
+    display: flex; align-items: center; gap: 10px; border: 1px solid #d7dce8;
+    border-radius: 8px; padding: 8px 10px; cursor: pointer; background: #ffffff;
+  }
+  .e-award.on { border-color: #2c3e6b; background: #eef2fb; }
+  .e-award img { width: 56px; height: 42px; object-fit: cover; border-radius: 4px; background: #f0f2f7; flex: 0 0 auto; }
+  .e-award .t { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .e-award .m { font-size: 12px; color: #5c6780; margin-top: 3px; }
+  .e-check {
+    margin-left: auto; width: 18px; height: 18px; border-radius: 50%;
+    border: 1px solid #b9c1d4; flex: 0 0 auto; position: relative;
+  }
+  .e-award.on .e-check { background: #2c3e6b; border-color: #2c3e6b; }
+  .e-award.on .e-check::after {
+    content: "✓"; color: #ffffff; font-size: 12px; position: absolute;
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
   }
 </style>
 </head>
@@ -169,7 +234,13 @@
     <select id="doctype-select"></select>
     <button id="btn-add-award" class="btn primary small">添加奖状</button>
     <button id="btn-add-doc" class="btn primary small">添加证件</button>
+    <button id="btn-edit-resume" class="btn ghost small hidden">编辑简历</button>
     <span id="page-label" class="page-label"></span>
+    <select id="report-zoom" class="hidden">
+      <option value="50" selected>50%</option>
+      <option value="100">100%</option>
+      <option value="fit">适应窗口</option>
+    </select>
     <button id="btn-prev" class="btn ghost small">‹</button>
     <button id="btn-next" class="btn ghost small">›</button>
     <span id="status" class="status"></span>
@@ -188,6 +259,24 @@
     <button data-tab="2">常用证件</button>
     <button data-tab="3">报告</button>
   </nav>
+
+  <div id="resume-editor" class="editor-mask hidden">
+    <div class="editor-panel">
+      <div class="editor-head">
+        <div>
+          <div class="editor-title">编辑简历内容</div>
+          <div class="editor-sub">与小程序一致的模块；保存后自动重新排版并刷新预览</div>
+        </div>
+        <button id="btn-editor-close" class="btn ghost small">关闭</button>
+      </div>
+      <div id="editor-body" class="editor-body"></div>
+      <div class="editor-foot">
+        <span id="editor-status" class="editor-status"></span>
+        <button id="btn-editor-cancel" class="btn ghost">取消</button>
+        <button id="btn-editor-save" class="btn primary">保存并更新预览</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -196,7 +285,8 @@
     tab: 0, hasData: false, childId: "", childName: "",
     children: [], awards: [], documents: [], years: [], docTypes: [],
     keyword: "", year: "", docType: "", counts: {},
-    pages: [], page: 0, total: 0, status: ""
+    pages: [], page: 0, total: 0, status: "",
+    resume: null, resumeAwards: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -301,18 +391,33 @@
     el.scrollTop = 0;
     var imgs = el.querySelectorAll(".report-page");
     var pending = imgs.length;
-    function jumpToPage() {
-      var target = $("report-page-" + Math.min(state.page, imgs.length - 1));
-      if (target) el.scrollTop = Math.max(0, target.offsetTop - 22);
-    }
-    if (!pending) return;
+    function layout() { applyReportZoom(); jumpToReportPage(); }
+    if (!pending) { layout(); return; }
     for (var i = 0; i < imgs.length; i++) {
-      if (imgs[i].complete) { if (--pending <= 0) jumpToPage(); }
+      if (imgs[i].complete) { if (--pending <= 0) layout(); }
       else {
-        imgs[i].addEventListener("load", function () { if (--pending <= 0) jumpToPage(); });
-        imgs[i].addEventListener("error", function () { if (--pending <= 0) jumpToPage(); });
+        imgs[i].addEventListener("load", function () { if (--pending <= 0) layout(); });
+        imgs[i].addEventListener("error", function () { if (--pending <= 0) layout(); });
       }
     }
+  }
+  function applyReportZoom() {
+    var mode = $("report-zoom") ? $("report-zoom").value : "50";
+    var imgs = document.querySelectorAll("#tab-report .report-page");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (mode === "fit") { img.style.width = "100%"; continue; }
+      var ratio = mode === "100" ? 1 : 0.5;
+      var nw = img.naturalWidth || 1240;
+      img.style.width = Math.max(1, Math.round(nw * ratio)) + "px";
+    }
+  }
+  function jumpToReportPage() {
+    var el = $("tab-report");
+    var imgs = el.querySelectorAll(".report-page");
+    if (!imgs.length) return;
+    var target = $("report-page-" + Math.min(state.page, imgs.length - 1));
+    if (target) el.scrollTop = Math.max(0, target.offsetTop - 22);
   }
   function updatePageUi() {
     $("page-label").textContent = state.total ? ("第 " + (state.page + 1) + " / " + state.total + " 页") : "";
@@ -332,6 +437,168 @@
       post({ type: "syncPage", page: idx });
     }
   }
+  var resumeDraft = null;
+  var resumeSaving = false;
+
+  function blankResumeData() {
+    return {
+      basic: { name: "", gender: "", birth_date: "", school: "", grade: "", address: "",
+        father_name: "", father_education: "", father_company: "", father_phone: "",
+        mother_name: "", mother_education: "", mother_company: "", mother_phone: "" },
+      study: { rows: [] },
+      awards: { ids: [] },
+      parent: { words: "" },
+      letter: { content: "" },
+      recommend: { content: "" }
+    };
+  }
+
+  function ensureResumeData(raw) {
+    var d = blankResumeData();
+    if (!raw) return d;
+    for (var key in d) {
+      if (!Object.prototype.hasOwnProperty.call(d, key)) continue;
+      var src = raw[key];
+      if (!src) continue;
+      if (key === "study") {
+        var rows = Array.isArray(src.rows) ? src.rows : [];
+        d.study.rows = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i] || {};
+          d.study.rows.push({ term: r.term || "", chinese: r.chinese || "", math: r.math || "",
+            english: r.english || "", comprehensive: r.comprehensive || "" });
+        }
+      } else if (key === "awards") {
+        d.awards.ids = Array.isArray(src.ids) ? src.ids.slice() : [];
+      } else if (key === "parent") {
+        var words = src.words || "";
+        if (!words && (src.mother_words || src.father_words))
+          words = [src.mother_words, src.father_words].filter(Boolean).join("\n\n");
+        d.parent.words = words;
+      } else if (typeof d[key] === "object") {
+        for (var f in d[key]) {
+          if (Object.prototype.hasOwnProperty.call(d[key], f) && src[f] != null) d[key][f] = String(src[f]);
+        }
+      }
+    }
+    return d;
+  }
+
+  function editorField(label, path, value, opts) {
+    opts = opts || {};
+    var control;
+    if (opts.textarea)
+      control = '<textarea data-path="' + path + '" placeholder="' + esc(opts.placeholder || "") + '">' + esc(value || "") + "</textarea>";
+    else if (opts.options) {
+      var options = "";
+      for (var i = 0; i < opts.options.length; i++)
+        options += '<option value="' + esc(opts.options[i]) + '"' + (value === opts.options[i] ? " selected" : "") + ">" + esc(opts.options[i]) + "</option>";
+      control = '<select data-path="' + path + '">' + options + "</select>";
+    } else {
+      control = '<input data-path="' + path + '" value="' + esc(value || "") + '" placeholder="' + esc(opts.placeholder || "") + '">';
+    }
+    return '<div class="e-field' + (opts.full ? " full" : "") + '"><label>' + esc(label) + "</label>" + control + "</div>";
+  }
+
+  function renderStudyRows() {
+    var rows = resumeDraft.study.rows;
+    var html = '<table class="e-study-table"><thead><tr><th>学期</th><th>语文</th><th>数学</th><th>英语</th><th>综合</th><th></th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      html += "<tr>" +
+        '<td><input data-path="study.rows.' + i + '.term" value="' + esc(r.term) + '"></td>' +
+        '<td><input data-path="study.rows.' + i + '.chinese" value="' + esc(r.chinese) + '"></td>' +
+        '<td><input data-path="study.rows.' + i + '.math" value="' + esc(r.math) + '"></td>' +
+        '<td><input data-path="study.rows.' + i + '.english" value="' + esc(r.english) + '"></td>' +
+        '<td><input data-path="study.rows.' + i + '.comprehensive" value="' + esc(r.comprehensive) + '"></td>' +
+        '<td><span class="e-row-op" data-del-row="' + i + '">删除</span></td>' +
+        "</tr>";
+    }
+    html += "</tbody></table>";
+    if (!rows.length) html = '<div class="e-empty">暂无成绩记录。</div>' + html;
+    $("study-rows").innerHTML = html;
+  }
+
+  function renderResumeEditor() {
+    var b = resumeDraft.basic;
+    var html = "";
+    html += '<div class="e-group"><div class="e-group-title">基本情况 · 孩子</div><div class="e-grid">' +
+      editorField("姓名", "basic.name", b.name) +
+      editorField("性别", "basic.gender", b.gender, { options: ["", "男", "女"] }) +
+      editorField("出生日期", "basic.birth_date", b.birth_date, { placeholder: "例如 2018-09-15" }) +
+      editorField("学校", "basic.school", b.school) +
+      editorField("年级/班级", "basic.grade", b.grade, { placeholder: "例如 四年级 2 班" }) +
+      editorField("家庭住址", "basic.address", b.address, { full: true }) +
+      '</div></div>';
+    html += '<div class="e-group"><div class="e-group-title">基本情况 · 父亲</div><div class="e-grid">' +
+      editorField("姓名", "basic.father_name", b.father_name) +
+      editorField("学历", "basic.father_education", b.father_education) +
+      editorField("单位/职务", "basic.father_company", b.father_company) +
+      editorField("联系电话", "basic.father_phone", b.father_phone) +
+      '</div></div>';
+    html += '<div class="e-group"><div class="e-group-title">基本情况 · 母亲</div><div class="e-grid">' +
+      editorField("姓名", "basic.mother_name", b.mother_name) +
+      editorField("学历", "basic.mother_education", b.mother_education) +
+      editorField("单位/职务", "basic.mother_company", b.mother_company) +
+      editorField("联系电话", "basic.mother_phone", b.mother_phone) +
+      '</div></div>';
+    html += '<div class="e-group"><div class="e-group-title">学习成绩</div><div id="study-rows"></div>' +
+      '<button id="btn-add-study-row" class="btn ghost small e-add">添加学期</button></div>';
+    html += '<div class="e-group"><div class="e-group-title">获奖情况（点选本页展示证书）</div><div class="e-award-list" id="award-list">';
+    var awards = state.resumeAwards || [];
+    if (!awards.length) html += '<div class="e-empty">奖状库为空，请先在“奖状库”添加。</div>';
+    for (var i = 0; i < awards.length; i++) {
+      var a = awards[i];
+      var on = resumeDraft.awards.ids.indexOf(a._id) >= 0;
+      html += '<div class="e-award' + (on ? " on" : "") + '" data-aid="' + esc(a._id) + '">' +
+        '<img src="' + esc(a.thumbUrl || "") + '">' +
+        '<div><div class="t">' + esc(a.title || "") + '</div><div class="m">' + esc(a.level || "") + (a.award_date ? " · " + esc(a.award_date) : "") + "</div></div>" +
+        '<span class="e-check"></span></div>';
+    }
+    html += "</div></div>";
+    html += '<div class="e-group"><div class="e-group-title">家长寄语</div><div class="e-grid">' +
+      editorField("", "parent.words", resumeDraft.parent.words, { textarea: true, full: true, placeholder: "爸爸、妈妈想对老师说的话" }) +
+      "</div></div>";
+    html += '<div class="e-group"><div class="e-group-title">自荐信</div><div class="e-grid">' +
+      editorField("", "letter.content", resumeDraft.letter.content, { textarea: true, full: true, placeholder: "亲爱的老师……" }) +
+      "</div></div>";
+    html += '<div class="e-group"><div class="e-group-title">班主任推荐信</div><div class="e-grid">' +
+      editorField("", "recommend.content", resumeDraft.recommend.content, { textarea: true, full: true, placeholder: "该生在校……" }) +
+      "</div></div>";
+    $("editor-body").innerHTML = html;
+    renderStudyRows();
+  }
+
+  function setDraftPath(path, value) {
+    var parts = path.split(".");
+    var obj = resumeDraft;
+    for (var i = 0; i < parts.length - 1; i++) {
+      obj = obj[parts[i]];
+      if (obj == null) return;
+    }
+    obj[parts[parts.length - 1]] = value;
+  }
+
+  function openResumeEditor() {
+    if (!state.hasData) return;
+    resumeDraft = ensureResumeData(state.resume ? state.resume.data : null);
+    $("editor-status").textContent = "";
+    $("resume-editor").className = "editor-mask";
+    renderResumeEditor();
+  }
+
+  function closeResumeEditor() {
+    resumeDraft = null;
+    $("resume-editor").className = "editor-mask hidden";
+  }
+
+  function saveResumeFromEditor() {
+    if (!resumeDraft || resumeSaving) return;
+    resumeSaving = true;
+    $("editor-status").textContent = "正在保存…";
+    post({ type: "saveResume", data: resumeDraft });
+  }
+
   function emptyHtml() {
     return '<div class="empty-wrap"><div class="empty-card"><h1>暂无数据</h1>' +
       '<p>请先打开小程序导出的数据 ZIP。</p></div></div>';
@@ -407,6 +674,8 @@
     $("btn-add-award").className = "btn primary small" + (state.tab === 1 ? "" : " hidden");
     $("btn-add-doc").className = "btn primary small" + (state.tab === 2 ? "" : " hidden");
     $("page-label").className = "page-label" + (state.tab === 3 ? "" : " hidden");
+    $("report-zoom").className = state.tab === 3 ? "" : "hidden";
+    $("btn-edit-resume").className = "btn ghost small" + (state.tab === 3 && state.hasData ? "" : " hidden");
     $("btn-prev").className = "btn ghost small" + (state.tab === 3 ? "" : " hidden");
     $("btn-next").className = "btn ghost small" + (state.tab === 3 ? "" : " hidden");
     $("btn-edit-child").className = "btn ghost small" + (state.hasData ? "" : " hidden");
@@ -425,6 +694,10 @@
   }
   function applyState(next) {
     for (var key in next) if (Object.prototype.hasOwnProperty.call(next, key)) state[key] = next[key];
+    if (resumeSaving && state.status && state.status.indexOf("已保存简历内容") === 0) {
+      resumeSaving = false;
+      closeResumeEditor();
+    }
     render();
   }
 
@@ -450,6 +723,42 @@
   };
   document.addEventListener("click", function () { closeChildMenu(); });
   $("tab-report").onscroll = syncReportPageByScroll;
+  $("report-zoom").onchange = function () { applyReportZoom(); jumpToReportPage(); };
+  $("btn-edit-resume").onclick = openResumeEditor;
+  $("btn-editor-close").onclick = closeResumeEditor;
+  $("btn-editor-cancel").onclick = closeResumeEditor;
+  $("btn-editor-save").onclick = saveResumeFromEditor;
+  $("editor-body").oninput = function (e) {
+    var path = e.target.getAttribute && e.target.getAttribute("data-path");
+    if (!path || !resumeDraft) return;
+    setDraftPath(path, e.target.value);
+  };
+  $("editor-body").onchange = function (e) {
+    var path = e.target.getAttribute && e.target.getAttribute("data-path");
+    if (!path || !resumeDraft) return;
+    setDraftPath(path, e.target.value);
+  };
+  $("editor-body").onclick = function (e) {
+    if (e.target.id === "btn-add-study-row" && resumeDraft) {
+      resumeDraft.study.rows.push({ term: "", chinese: "", math: "", english: "", comprehensive: "" });
+      renderStudyRows();
+      return;
+    }
+    var del = e.target.getAttribute && e.target.getAttribute("data-del-row");
+    if (del != null && resumeDraft) {
+      resumeDraft.study.rows.splice(parseInt(del, 10), 1);
+      renderStudyRows();
+      return;
+    }
+    var awardEl = e.target.closest ? e.target.closest(".e-award") : null;
+    if (awardEl && resumeDraft) {
+      var id = awardEl.getAttribute("data-aid");
+      var ids = resumeDraft.awards.ids;
+      var idx = ids.indexOf(id);
+      if (idx >= 0) ids.splice(idx, 1); else ids.push(id);
+      awardEl.className = "e-award" + (idx < 0 ? " on" : "");
+    }
+  };
   $("search").oninput = function () { post({ type: "search", keyword: this.value }); };
   $("year-select").onchange = function () { post({ type: "setYear", year: this.value }); };
   $("doctype-select").onchange = function () { post({ type: "setDocType", docType: this.value }); };

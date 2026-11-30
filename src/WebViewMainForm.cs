@@ -22,6 +22,7 @@ internal class WebViewMainForm : Form
     private string _childName = "";
     private string _renderedChildId = "";
     private int _currentPage;
+    private int _pageVersion;
     private string _status = "";
     private BackgroundWorker _worker;
     private bool _busy;
@@ -141,6 +142,7 @@ internal class WebViewMainForm : Form
         if (type == "setYear") { _selectedYear = J.Str(J.Get(message, "year")); SendState(); return; }
         if (type == "setDocType") { _selectedDocType = J.Str(J.Get(message, "docType")); SendState(); return; }
         if (type == "editChild") { EditChild(); return; }
+        if (type == "saveResume") { SaveResumeFromWeb(J.Obj(J.Get(message, "data"))); return; }
         if (type == "addAward") { AddAward(); return; }
         if (type == "addDocument") { AddDocument(); return; }
         if (type == "viewAward") { ViewAward(J.Str(J.Get(message, "id"))); return; }
@@ -201,15 +203,7 @@ internal class WebViewMainForm : Form
 
         List<object> awardList = new List<object>();
         foreach (object raw in rows)
-        {
-            Dictionary<string, object> row = J.Obj(raw);
-            string thumbId = PickFile(J.Str(J.Get(row, "thumb_fileid")), J.Str(J.Get(row, "image_fileid")));
-            string imageId = PickFile(J.Str(J.Get(row, "image_fileid")), J.Str(J.Get(row, "thumb_fileid")));
-            Dictionary<string, object> item = J.Shallow(row);
-            item["thumbUrl"] = UrlFor(thumbId);
-            item["imageUrl"] = UrlFor(imageId);
-            awardList.Add(item);
-        }
+            awardList.Add(AwardItem(J.Obj(raw)));
         List<object> docList = new List<object>();
         foreach (object raw in docs)
         {
@@ -222,6 +216,16 @@ internal class WebViewMainForm : Form
         int resumeCount = 0;
         foreach (object raw in _store.Resumes)
             if (J.Str(J.Get(J.Obj(raw), "child_id")) == _currentChildId) resumeCount++;
+
+        List<object> resumeAwards = new List<object>();
+        foreach (object raw in _store.Awards)
+        {
+            Dictionary<string, object> row = J.Obj(raw);
+            if (J.Str(J.Get(row, "child_id")) != _currentChildId) continue;
+            resumeAwards.Add(AwardItem(row));
+        }
+
+        Dictionary<string, object> resume = CurrentResume();
 
         Dictionary<string, object> counts = new Dictionary<string, object>();
         counts["children"] = _store.Children.Length;
@@ -243,8 +247,40 @@ internal class WebViewMainForm : Form
         state["years"] = new List<object>(years);
         state["docTypes"] = new List<object>(docTypes);
         state["counts"] = counts;
+        state["resume"] = resume;
+        state["resumeAwards"] = resumeAwards;
         state["status"] = _status;
         Send("state", state);
+    }
+
+    private Dictionary<string, object> AwardItem(Dictionary<string, object> row)
+    {
+        string thumbId = PickFile(J.Str(J.Get(row, "thumb_fileid")), J.Str(J.Get(row, "image_fileid")));
+        string imageId = PickFile(J.Str(J.Get(row, "image_fileid")), J.Str(J.Get(row, "thumb_fileid")));
+        Dictionary<string, object> item = J.Shallow(row);
+        item["thumbUrl"] = UrlFor(thumbId);
+        item["imageUrl"] = UrlFor(imageId);
+        return item;
+    }
+
+    private Dictionary<string, object> CurrentResume()
+    {
+        if (String.IsNullOrEmpty(_currentChildId)) return null;
+        Dictionary<string, object> best = null;
+        string bestStamp = "";
+        for (int i = 0; i < _store.Resumes.Length; i++)
+        {
+            Dictionary<string, object> row = J.Obj(_store.Resumes[i]);
+            if (J.Str(J.Get(row, "child_id")) != _currentChildId) continue;
+            string stamp = J.Str(J.Get(row, "updated_at"));
+            if (String.CompareOrdinal(stamp, bestStamp) > 0) { best = row; bestStamp = stamp; }
+        }
+        if (best == null) return null;
+        Dictionary<string, object> result = new Dictionary<string, object>();
+        result["order"] = J.Arr(J.Get(best, "order"));
+        result["data"] = J.Obj(J.Get(best, "data"));
+        result["template"] = J.Str(J.Get(best, "template"));
+        return result;
     }
 
     private void SendPages()
@@ -253,7 +289,8 @@ internal class WebViewMainForm : Form
         if (_pagesRoot != null)
         {
             for (int i = 0; i < _pages.Count; i++)
-                urls.Add("https://homnor.local/pages/p" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ".png");
+                urls.Add("https://homnor.local/pages/p" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                    ".png?v=" + _pageVersion.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         Send("pages", new Dictionary<string, object> {
             { "pages", urls },
@@ -528,10 +565,27 @@ internal class WebViewMainForm : Form
                 SendToast("简历排版失败：" + error);
                 return;
             }
+            _pageVersion++;
             WritePages();
             SendPages();
         };
         _worker.RunWorkerAsync();
+    }
+
+    private void SaveResumeFromWeb(Dictionary<string, object> data)
+    {
+        if (String.IsNullOrEmpty(_currentChildId)) return;
+        try
+        {
+            _store.SaveResume(_currentChildId, data);
+            RenderChild();
+            SendToast("已保存简历内容。");
+        }
+        catch (Exception ex)
+        {
+            SendToast("保存失败：" + ex.Message);
+        }
+        SendState();
     }
 
     private void WritePages()
