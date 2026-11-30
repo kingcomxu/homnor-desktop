@@ -864,7 +864,16 @@ internal class MainForm : Form
     private void AddDoc_Click(object sender, EventArgs e)
     {
         if (_zip == null || _currentChildId.Length == 0) return;
-        DocumentEditForm form = new DocumentEditForm();
+        List<string> names = new List<string>();
+        foreach (Dictionary<string, object> row in RowsForCurrentChild(_zip.Documents))
+        {
+            string name = J.Str(J.Get(row, "title"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "name"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "doc_type"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "type"));
+            if (name.Length > 0) names.Add(name);
+        }
+        DocumentEditForm form = new DocumentEditForm(names);
         if (form.ShowDialog(this) != DialogResult.OK || form.Values == null) return;
         try
         {

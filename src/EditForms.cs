@@ -250,8 +250,11 @@ internal class DocumentEditForm : Form
     private readonly TextBox _title = new TextBox();
     private readonly TextBox _note = new TextBox();
     private readonly TextBox _image = new TextBox();
+    private readonly HashSet<string> _existing = new HashSet<string>(StringComparer.Ordinal);
+    private bool _updatingName;
+    private bool _nameEdited;
 
-    public DocumentEditForm()
+    public DocumentEditForm(IEnumerable<string> existingNames = null)
     {
         Text = "添加常用证件";
         StartPosition = FormStartPosition.CenterScreen;
@@ -267,6 +270,17 @@ internal class DocumentEditForm : Form
             "出生医学证明", "户口本", "身份证", "护照", "医保卡", "疫苗本", "其他"
         });
         _type.SelectedIndex = 0;
+        if (existingNames != null)
+        {
+            foreach (string name in existingNames)
+                if (!String.IsNullOrWhiteSpace(name)) _existing.Add(name.Trim());
+        }
+        _type.SelectedIndexChanged += delegate { UpdateAutoName(); };
+        _title.TextChanged += delegate {
+            if (_updatingName) return;
+            _nameEdited = _title.Text.Trim().Length > 0;
+        };
+        UpdateAutoName();
         AddField("证件类型", _type, 20);
         AddField("名称", _title, 58);
         AddField("备注", _note, 96);
@@ -287,6 +301,25 @@ internal class DocumentEditForm : Form
         cancel.Location = new Point(472, 320);
         cancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
         Controls.Add(cancel);
+    }
+
+    private void UpdateAutoName()
+    {
+        if (_nameEdited && _title.Text.Trim().Length > 0) return;
+        string baseName = J.Str(_type.SelectedItem);
+        if (baseName.Length == 0) baseName = _type.Text;
+        _updatingName = true;
+        _title.Text = UniqueName(baseName);
+        _updatingName = false;
+    }
+
+    private string UniqueName(string name)
+    {
+        name = String.IsNullOrWhiteSpace(name) ? "证件" : name.Trim();
+        string candidate = name;
+        int suffix = 1;
+        while (_existing.Contains(candidate)) candidate = name + suffix++;
+        return candidate;
     }
 
     private void AddField(string label, Control control, int y)
@@ -330,7 +363,9 @@ internal class DocumentEditForm : Form
         Values = new Dictionary<string, object>();
         Values["type"] = _type.Text;
         Values["doc_type"] = _type.Text;
-        Values["title"] = _title.Text.Trim();
+        string title = _title.Text.Trim();
+        if (title.Length == 0) title = _type.Text;
+        Values["title"] = UniqueName(title);
         Values["note"] = _note.Text.Trim();
         DialogResult = DialogResult.OK;
         Close();

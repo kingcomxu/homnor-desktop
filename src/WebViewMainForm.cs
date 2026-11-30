@@ -416,7 +416,17 @@ internal class WebViewMainForm : Form
     private void AddDocument()
     {
         if (String.IsNullOrEmpty(_currentChildId)) return;
-        using (DocumentEditForm form = new DocumentEditForm())
+        List<string> names = new List<string>();
+        foreach (object raw in RowsForCurrentChild(_store.Documents))
+        {
+            Dictionary<string, object> row = J.Obj(raw);
+            string name = J.Str(J.Get(row, "title"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "name"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "doc_type"));
+            if (name.Length == 0) name = J.Str(J.Get(row, "type"));
+            if (name.Length > 0) names.Add(name);
+        }
+        using (DocumentEditForm form = new DocumentEditForm(names))
         {
             if (form.ShowDialog(this) != DialogResult.OK || form.Values == null) return;
             try
