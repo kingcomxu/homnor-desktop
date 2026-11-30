@@ -125,7 +125,14 @@ internal class WebViewMainForm : Form
         if (parsed is string) parsed = J.Parse((string)parsed);
         Dictionary<string, object> message = J.Obj(parsed);
         string type = J.Str(J.Get(message, "type"));
-        if (type == "ready") { SendState(); return; }
+        if (type == "ready")
+        {
+            SendState();
+            // 默认启动就是报告页：前端就绪后主动排版一次，否则会一直停在占位界面
+            if (_tab == 3 && !_busy && (_pages.Count == 0 || _renderedChildId != _currentChildId))
+                RenderChild();
+            return;
+        }
         if (type == "openZip") { OpenZips(); return; }
         if (type == "selectChild")
         {
