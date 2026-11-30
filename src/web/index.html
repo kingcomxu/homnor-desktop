@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家有奖状 · 入学简历</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Microsoft YaHei UI", "微软雅黑", Arial, sans-serif;
+    color: #2c3e6b; background: #eff2f7; overflow: hidden;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  .topbar {
+    height: 60px; flex: 0 0 60px; background: #ffffff;
+    border-bottom: 1px solid #d7dce8; display: flex; align-items: center;
+    padding: 0 16px; gap: 10px;
+  }
+  .topbar .title {
+    flex: 1; text-align: center; font-size: 20px; font-weight: 700;
+    color: #22305a; letter-spacing: 1px;
+  }
+  .btn {
+    border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .btn.primary { background: #2c3e6b; color: #ffffff; }
+  .btn.ghost { background: #e2e8f3; color: #2c3e6b; }
+  .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 6px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .subbar {
+    height: 46px; flex: 0 0 46px; background: #f7f9fc;
+    border-bottom: 1px solid #d7dce8; display: flex; align-items: center;
+    gap: 8px; padding: 0 16px; overflow-x: auto; white-space: nowrap;
+  }
+  .subbar label { color: #5c6780; font-size: 13px; }
+  .child-picker { position: relative; }
+  .child-current {
+    display: flex; align-items: center; gap: 8px; height: 30px;
+    padding: 0 10px; border: 1px solid #d7dce8; border-radius: 15px;
+    background: #ffffff; cursor: pointer; font-family: inherit;
+    font-size: 13px; color: #2c3e6b; outline: none;
+  }
+  .child-current .caret { color: #8a93a8; font-size: 11px; }
+  .avatar {
+    width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+    background: #f0f2f7; flex: 0 0 auto;
+  }
+  .avatar.lg { width: 28px; height: 28px; }
+  .avatar-fallback {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #e2e8f3; color: #2c3e6b; font-weight: 700; font-size: 12px;
+  }
+  .child-menu {
+    position: fixed; min-width: 190px; z-index: 60;
+    background: #ffffff; border: 1px solid #d7dce8; border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(44, 62, 107, .16); padding: 6px;
+  }
+  .child-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; color: #2c3e6b;
+  }
+  .child-item:hover { background: #f0f3f9; }
+  .child-item.active { background: #e8edf8; font-weight: 700; }
+  .subbar select, .subbar input {
+    height: 28px; border: 1px solid #d7dce8; border-radius: 6px;
+    padding: 0 8px; font-size: 13px; background: #ffffff; color: #2c3e6b;
+    font-family: inherit; outline: none;
+  }
+  .subbar input { width: 260px; }
+  .chip {
+    background: #2c3e6b; color: #ffffff; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px;
+  }
+  .status { color: #5c6780; font-size: 12px; margin-left: auto; }
+  .page-label { color: #5c6780; font-size: 13px; min-width: 90px; text-align: right; }
+  .hidden { display: none !important; }
+  #content { flex: 1; position: relative; overflow: hidden; }
+  .tabpage {
+    position: absolute; inset: 0; overflow: auto; padding: 22px;
+    display: none;
+  }
+  .tabpage.active { display: block; }
+  .empty-wrap {
+    height: 100%; display: flex; align-items: center; justify-content: center;
+  }
+  .empty-card {
+    background: #ffffff; border-radius: 14px; padding: 42px 48px;
+    text-align: center; box-shadow: 0 4px 18px rgba(44, 62, 107, .08);
+  }
+  .empty-card h1 { margin: 0 0 10px; font-size: 24px; color: #22305a; }
+  .empty-card p { margin: 0 0 22px; color: #5c6780; font-size: 14px; }
+  .home-card {
+    max-width: 760px; margin: 20px auto; background: #ffffff;
+    border-radius: 14px; padding: 28px 32px;
+    box-shadow: 0 4px 18px rgba(44, 62, 107, .08);
+  }
+  .home-card h2 { margin: 0 0 16px; font-size: 22px; color: #22305a; }
+  .home-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat {
+    background: #f7f9fc; border-radius: 10px; padding: 16px;
+  }
+  .stat .num { font-size: 28px; font-weight: 700; color: #2c3e6b; }
+  .stat .label { color: #5c6780; font-size: 13px; margin-top: 4px; }
+  .count-line { color: #5c6780; font-size: 13px; margin-bottom: 14px; }
+  .card-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card {
+    width: 226px; background: #ffffff; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(44, 62, 107, .08); cursor: pointer;
+    transition: transform .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card .thumb {
+    width: 100%; height: 150px; background: #f0f2f7 center/cover no-repeat;
+  }
+  .card .body { padding: 10px 12px 12px; }
+  .card .title {
+    font-size: 15px; font-weight: 700; color: #22305a;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card .meta {
+    margin-top: 6px; color: #5c6780; font-size: 12px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .report-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: 24px; }
+  .report-page {
+    background: #ffffff; box-shadow: 0 4px 18px rgba(44, 62, 107, .12);
+    width: 100%; height: auto; display: block;
+  }
+  .report-empty { color: #5c6780; }
+  .tabbar {
+    height: 76px; flex: 0 0 76px; background: #ffffff;
+    border-top: 1px solid #d7dce8; display: flex;
+  }
+  .tabbar button {
+    flex: 1; border: 0; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 14px; color: #6b7690;
+    border-top: 3px solid transparent;
+  }
+  .tabbar button.active {
+    color: #2c3e6b; font-weight: 700; border-top-color: #2c3e6b;
+    background: #f7f9fc;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button id="btn-open" class="btn ghost">打开数据 ZIP</button>
+    <div class="title">家有奖状 · 入学简历</div>
+    <button id="btn-export" class="btn primary">导出 PDF</button>
+  </header>
+
+  <div class="subbar">
+    <label>孩子</label>
+    <div class="child-picker" id="child-picker">
+      <button type="button" class="child-current" id="child-current">
+        <span id="child-avatar"></span>
+        <span id="child-name">未选择</span>
+        <span class="caret">▾</span>
+      </button>
+      <div class="child-menu hidden" id="child-menu"></div>
+    </div>
+    <button id="btn-edit-child" class="btn ghost small">编辑档案</button>
+    <span id="template-chip" class="chip">标准模板</span>
+    <input id="search" type="search" placeholder="搜索奖项、单位或奖状里的文字">
+    <select id="year-select"></select>
+    <select id="doctype-select"></select>
+    <button id="btn-add-award" class="btn primary small">添加奖状</button>
+    <button id="btn-add-doc" class="btn primary small">添加证件</button>
+    <span id="page-label" class="page-label"></span>
+    <button id="btn-prev" class="btn ghost small">‹</button>
+    <button id="btn-next" class="btn ghost small">›</button>
+    <span id="status" class="status"></span>
+  </div>
+
+  <main id="content">
+    <section id="tab-home" class="tabpage"></section>
+    <section id="tab-library" class="tabpage"></section>
+    <section id="tab-documents" class="tabpage"></section>
+    <section id="tab-report" class="tabpage"></section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="0" class="active">首页</button>
+    <button data-tab="1">奖状库</button>
+    <button data-tab="2">常用证件</button>
+    <button data-tab="3">报告</button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  var state = {
+    tab: 0, hasData: false, childId: "", childName: "",
+    children: [], awards: [], documents: [], years: [], docTypes: [],
+    keyword: "", year: "", docType: "", counts: {},
+    pages: [], page: 0, total: 0, status: ""
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function post(message) {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify(message));
+    }
+  }
+  function sendTab(tab) {
+    state.tab = tab;
+    post({ type: "setTab", tab: tab });
+  }
+  function metaOf(row) {
+    var parts = [];
+    if (row.award_date) parts.push(row.award_date);
+    if (row.level) parts.push(row.level);
+    if (row.issuer) parts.push(row.issuer);
+    if (row.category) parts.push(row.category);
+    return parts.join(" · ");
+  }
+  function cardHtml(row, url, meta) {
+    return '<div class="card" data-id="' + esc(row._id) + '">' +
+      '<div class="thumb" style="background-image:url(\'' + esc(url || "") + '\')"></div>' +
+      '<div class="body"><div class="title">' + esc(row.title || "未命名") + '</div>' +
+      '<div class="meta">' + esc(meta) + '</div></div></div>';
+  }
+  function renderHome() {
+    var el = $("tab-home");
+    if (!state.hasData) {
+      el.innerHTML = '<div class="empty-wrap"><div class="empty-card">' +
+        '<h1>家有奖状 · 入学简历</h1>' +
+        '<p>请打开小程序导出的数据 ZIP，或确认 exe 同目录已有 data 目录。</p>' +
+        '<button id="btn-open-2" class="btn primary">打开数据 ZIP</button>' +
+        '</div></div>';
+      $("btn-open-2").onclick = function () { post({ type: "openZip" }); };
+      return;
+    }
+    var c = state.counts || {};
+    el.innerHTML = '<div class="home-card"><h2>' + esc(state.childName || "孩子档案") + '</h2>' +
+      '<div class="home-stats">' +
+      '<div class="stat"><div class="num">' + (c.children || 0) + '</div><div class="label">孩子档案</div></div>' +
+      '<div class="stat"><div class="num">' + (c.awards || 0) + '</div><div class="label">奖状记录</div></div>' +
+      '<div class="stat"><div class="num">' + (c.documents || 0) + '</div><div class="label">常用证件</div></div>' +
+      '<div class="stat"><div class="num">' + (c.resumes || 0) + '</div><div class="label">简历草稿</div></div>' +
+      '</div></div>';
+  }
+  function renderLibrary() {
+    var el = $("tab-library");
+    if (!state.hasData) { el.innerHTML = emptyHtml(); return; }
+    var html = '<div class="count-line">共 ' + state.awards.length + ' 张 · 已按时间倒序' +
+      (state.year ? ' · ' + esc(state.year) + ' 年' : '') +
+      (state.keyword ? ' · 搜索「' + esc(state.keyword) + '」' : '') + '</div>';
+    html += '<div class="card-grid">';
+    for (var i = 0; i < state.awards.length; i++) {
+      var row = state.awards[i];
+      html += cardHtml(row, row.thumbUrl, metaOf(row));
+    }
+    html += '</div>';
+    el.innerHTML = html;
+    var cards = el.querySelectorAll(".card");
+    for (var j = 0; j < cards.length; j++) {
+      cards[j].onclick = function () { post({ type: "viewAward", id: this.getAttribute("data-id") }); };
+    }
+  }
+  function renderDocuments() {
+    var el = $("tab-documents");
+    if (!state.hasData) { el.innerHTML = emptyHtml(); return; }
+    var html = '<div class="count-line">' + state.documents.length + ' 张证件' +
+      (state.docType ? ' · ' + esc(state.docType) : '') + ' · 点击可查看大图并另存为图片</div>';
+    html += '<div class="card-grid">';
+    for (var i = 0; i < state.documents.length; i++) {
+      var row = state.documents[i];
+      row.title = row.type || row.title || "";
+      var meta = row.note ? row.note : "暂无备注";
+      html += cardHtml(row, row.fileUrl, meta);
+    }
+    html += '</div>';
+    el.innerHTML = html;
+    var cards = el.querySelectorAll(".card");
+    for (var j = 0; j < cards.length; j++) {
+      cards[j].onclick = function () { post({ type: "viewDocument", id: this.getAttribute("data-id") }); };
+    }
+  }
+  function renderReport() {
+    var el = $("tab-report");
+    if (!state.hasData) { el.innerHTML = emptyHtml(); return; }
+    if (!state.pages.length) {
+      el.innerHTML = '<div class="empty-wrap"><div class="empty-card">' +
+        '<h1>入学简历</h1><p>正在排版或尚未生成页面。</p></div></div>';
+      return;
+    }
+    var html = '<div class="report-wrap">';
+    for (var i = 0; i < state.pages.length; i++)
+      html += '<img class="report-page" id="report-page-' + i + '" src="' + esc(state.pages[i]) + '">';
+    html += '</div>';
+    el.innerHTML = html;
+    el.scrollTop = 0;
+    var imgs = el.querySelectorAll(".report-page");
+    var pending = imgs.length;
+    function jumpToPage() {
+      var target = $("report-page-" + Math.min(state.page, imgs.length - 1));
+      if (target) el.scrollTop = Math.max(0, target.offsetTop - 22);
+    }
+    if (!pending) return;
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) { if (--pending <= 0) jumpToPage(); }
+      else {
+        imgs[i].addEventListener("load", function () { if (--pending <= 0) jumpToPage(); });
+        imgs[i].addEventListener("error", function () { if (--pending <= 0) jumpToPage(); });
+      }
+    }
+  }
+  function updatePageUi() {
+    $("page-label").textContent = state.total ? ("第 " + (state.page + 1) + " / " + state.total + " 页") : "";
+    $("btn-prev").disabled = !state.total || state.page <= 0;
+    $("btn-next").disabled = !state.total || state.page >= state.total - 1;
+  }
+  function syncReportPageByScroll() {
+    var el = $("tab-report");
+    var imgs = el.querySelectorAll(".report-page");
+    if (!imgs.length) return;
+    var top = el.scrollTop + 40;
+    var idx = 0;
+    for (var i = 0; i < imgs.length; i++) if (imgs[i].offsetTop <= top) idx = i;
+    if (idx !== state.page) {
+      state.page = idx;
+      updatePageUi();
+      post({ type: "syncPage", page: idx });
+    }
+  }
+  function emptyHtml() {
+    return '<div class="empty-wrap"><div class="empty-card"><h1>暂无数据</h1>' +
+      '<p>请先打开小程序导出的数据 ZIP。</p></div></div>';
+  }
+  function fillSelect(select, items, value, allText) {
+    var current = value;
+    select.innerHTML = "";
+    if (allText) {
+      var all = document.createElement("option");
+      all.value = ""; all.textContent = allText;
+      select.appendChild(all);
+    }
+    for (var i = 0; i < items.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = items[i].id != null ? items[i].id : items[i];
+      opt.textContent = items[i].text != null ? items[i].text : items[i];
+      select.appendChild(opt);
+    }
+    select.value = current;
+    if (select.selectedIndex < 0 && select.options.length > 0) select.selectedIndex = 0;
+  }
+  function avatarHtml(child, large) {
+    var url = child && child.avatarUrl ? child.avatarUrl : "";
+    var text = child && child.text ? child.text : "?";
+    if (url) return '<img class="avatar' + (large ? " lg" : "") + '" src="' + esc(url) + '" alt="">';
+    return '<span class="avatar avatar-fallback' + (large ? " lg" : "") + '">' +
+      esc(text.charAt(0)) + '</span>';
+  }
+  function currentChildItem() {
+    for (var i = 0; i < state.children.length; i++) {
+      if (state.children[i].id === state.childId) return state.children[i];
+    }
+    return state.children.length > 0 ? state.children[0] : null;
+  }
+  function renderChildPicker() {
+    var child = currentChildItem();
+    $("child-avatar").innerHTML = child
+      ? avatarHtml(child, false)
+      : '<span class="avatar avatar-fallback">?</span>';
+    $("child-name").textContent = child ? (child.text || "未命名") : "未选择";
+    var menu = $("child-menu");
+    if (!child) { menu.innerHTML = ""; return; }
+    var html = "";
+    for (var i = 0; i < state.children.length; i++) {
+      var item = state.children[i];
+      html += '<div class="child-item' + (item.id === state.childId ? " active" : "") +
+        '" data-id="' + esc(item.id) + '">' + avatarHtml(item, true) +
+        '<span>' + esc(item.text || "未命名") + '</span></div>';
+    }
+    menu.innerHTML = html;
+    var items = menu.querySelectorAll(".child-item");
+    for (var j = 0; j < items.length; j++) {
+      items[j].onclick = function () {
+        post({ type: "selectChild", id: this.getAttribute("data-id") });
+        closeChildMenu();
+      };
+    }
+  }
+  function closeChildMenu() { $("child-menu").className = "child-menu hidden"; }
+  function render() {
+    var tabs = document.querySelectorAll(".tabbar button");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].className = (parseInt(tabs[i].getAttribute("data-tab"), 10) === state.tab) ? "active" : "";
+    }
+    var pages = document.querySelectorAll(".tabpage");
+    for (var j = 0; j < pages.length; j++) {
+      pages[j].className = "tabpage" + (j === state.tab ? " active" : "");
+    }
+    $("template-chip").className = "chip" + (state.tab === 3 ? "" : " hidden");
+    $("search").className = state.tab === 1 ? "" : "hidden";
+    $("year-select").className = state.tab === 1 ? "" : "hidden";
+    $("doctype-select").className = state.tab === 2 ? "" : "hidden";
+    $("btn-add-award").className = "btn primary small" + (state.tab === 1 ? "" : " hidden");
+    $("btn-add-doc").className = "btn primary small" + (state.tab === 2 ? "" : " hidden");
+    $("page-label").className = "page-label" + (state.tab === 3 ? "" : " hidden");
+    $("btn-prev").className = "btn ghost small" + (state.tab === 3 ? "" : " hidden");
+    $("btn-next").className = "btn ghost small" + (state.tab === 3 ? "" : " hidden");
+    $("btn-edit-child").className = "btn ghost small" + (state.hasData ? "" : " hidden");
+    $("child-picker").className = "child-picker" + (state.hasData ? "" : " hidden");
+    renderChildPicker();
+    if (document.activeElement !== $("search")) $("search").value = state.keyword || "";
+    fillSelect($("year-select"), state.years, state.year, "全部年份");
+    fillSelect($("doctype-select"), state.docTypes, state.docType, "全部类型");
+    updatePageUi();
+    $("btn-export").disabled = !state.total;
+    $("status").textContent = state.status || "";
+    if (state.tab === 0) renderHome();
+    else if (state.tab === 1) renderLibrary();
+    else if (state.tab === 2) renderDocuments();
+    else renderReport();
+  }
+  function applyState(next) {
+    for (var key in next) if (Object.prototype.hasOwnProperty.call(next, key)) state[key] = next[key];
+    render();
+  }
+
+  $("btn-open").onclick = function () { post({ type: "openZip" }); };
+  $("btn-export").onclick = function () { post({ type: "savePdf" }); };
+  $("btn-edit-child").onclick = function () { post({ type: "editChild" }); };
+  $("btn-add-award").onclick = function () { post({ type: "addAward" }); };
+  $("btn-add-doc").onclick = function () { post({ type: "addDocument" }); };
+  $("btn-prev").onclick = function () { post({ type: "prevPage" }); };
+  $("btn-next").onclick = function () { post({ type: "nextPage" }); };
+  $("child-current").onclick = function (event) {
+    event.stopPropagation();
+    var menu = $("child-menu");
+    if (menu.className.indexOf("hidden") >= 0) {
+      renderChildPicker();
+      var rect = $("child-current").getBoundingClientRect();
+      menu.style.left = rect.left + "px";
+      menu.style.top = (rect.bottom + 6) + "px";
+      menu.className = "child-menu";
+    } else {
+      closeChildMenu();
+    }
+  };
+  document.addEventListener("click", function () { closeChildMenu(); });
+  $("tab-report").onscroll = syncReportPageByScroll;
+  $("search").oninput = function () { post({ type: "search", keyword: this.value }); };
+  $("year-select").onchange = function () { post({ type: "setYear", year: this.value }); };
+  $("doctype-select").onchange = function () { post({ type: "setDocType", docType: this.value }); };
+  var tabButtons = document.querySelectorAll(".tabbar button");
+  for (var i = 0; i < tabButtons.length; i++) {
+    tabButtons[i].onclick = function () { sendTab(parseInt(this.getAttribute("data-tab"), 10)); };
+  }
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", function (event) {
+      var data = event.data;
+      if (typeof data === "string")
+      {
+        try { data = JSON.parse(data); } catch (error) { data = null; }
+      }
+      var msg = data;
+      if (!msg) return;
+      if (msg.type === "state") { applyState(msg); }
+      else if (msg.type === "pages") {
+        state.pages = msg.pages || [];
+        state.page = msg.page || 0;
+        state.total = msg.total || state.pages.length;
+        state.childName = msg.childName || state.childName;
+        state.status = msg.status || "";
+        render();
+      } else if (msg.type === "toast") {
+        state.status = msg.text || "";
+        $("status").textContent = state.status;
+      }
+    });
+    post({ type: "ready" });
+  }
+})();
+</script>
+</body>
+</html>

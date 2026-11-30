@@ -1,0 +1,923 @@
+{
+  "version": 1,
+  "meta": {
+    "id": "standard",
+    "name": "标准模板",
+    "title": "入 学 简 历",
+    "isFree": true,
+    "order": 1,
+    "thumb": "/assets/template-thumbs/standard.jpg"
+  },
+  "theme": {
+    "primary": "2C3E6B",
+    "gold": "C9A24B",
+    "text": "1E2130",
+    "secondary": "5C6780",
+    "soft": "EFF2F7",
+    "divider": "D7DCE8",
+    "dividerSoft": "E9EDF4",
+    "white": "FFFFFF",
+    "onPrimary": "D7E0F0",
+    "coverSubtle": "rgba(255,255,255,0.82)",
+    "dividerRgba": "rgba(44,62,107,0.16)",
+    "rowRgba": "rgba(44,62,107,0.08)"
+  },
+  "page": {
+    "width": 1240,
+    "height": 1754,
+    "maxPages": 20
+  },
+  "background": {
+    "type": "solid",
+    "color": "FFFFFF",
+    "opacity": 1
+  },
+  "assets": {
+    "avatar": "{{child.avatar_fileid}}",
+    "sprig": "cloud://cloud1-d5gli435af394857d.636c-cloud1-d5gli435af394857d-1533681367/resume-decor/standard/sprig_gold.png",
+    "sprigSmall": "cloud://cloud1-d5gli435af394857d.636c-cloud1-d5gli435af394857d-1533681367/resume-decor/standard/sprig_gold_small.png",
+    "silhouette": "cloud://cloud1-d5gli435af394857d.636c-cloud1-d5gli435af394857d-1533681367/resume-decor/standard/silhouette_navy.png",
+    "sun": "cloud://cloud1-d5gli435af394857d.636c-cloud1-d5gli435af394857d-1533681367/resume-decor/standard/sun_gold.png"
+  },
+  "defaults": {
+    "decor": []
+  },
+  "pages": {
+    "cover": {
+      "decor": [
+        {
+          "type": "image",
+          "asset": "sun",
+          "x": 500,
+          "y": 810,
+          "w": 240,
+          "h": 243,
+          "alpha": 0.5,
+          "z": 1,
+          "when": "!{{assets.avatar}}"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1240,
+          "h": 320,
+          "fill": "primary",
+          "z": 1
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 202,
+          "w": 160,
+          "h": 8,
+          "fill": "gold",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 560,
+          "y": 1318,
+          "w": 120,
+          "h": 4,
+          "fill": "gold",
+          "z": 2
+        }
+      ],
+      "blocks": [
+        {
+          "id": "cover.title",
+          "type": "coverTitle",
+          "text": "入 学 简 历",
+          "layout": {
+            "x": 96,
+            "y": 96,
+            "w": 1048,
+            "h": 120,
+            "z": 10
+          },
+          "style": {
+            "size": 72,
+            "weight": 600,
+            "color": "white",
+            "align": "left"
+          }
+        },
+        {
+          "id": "cover.subtitle",
+          "type": "coverSubtitle",
+          "text": "成长记录 · [家有奖状]小程序",
+          "layout": {
+            "x": 96,
+            "y": 244,
+            "w": 1048,
+            "h": 60,
+            "z": 11
+          },
+          "style": {
+            "size": 26,
+            "color": "coverSubtle",
+            "align": "left"
+          }
+        },
+        {
+          "id": "cover.avatar",
+          "type": "avatar",
+          "asset": "{{assets.avatar}}",
+          "layout": {
+            "x": 395,
+            "y": 681.6666666666665,
+            "w": 450,
+            "h": 450,
+            "z": 12
+          },
+          "when": "{{assets.avatar}}"
+        },
+        {
+          "id": "cover.name",
+          "type": "displayName",
+          "text": "{{basic.name}}",
+          "empty": "{{child.name}}",
+          "layout": {
+            "x": 97.66666666666663,
+            "y": 1175,
+            "w": 1048,
+            "h": 80,
+            "z": 13
+          },
+          "style": {
+            "size": 52,
+            "weight": 600,
+            "color": "primary",
+            "align": "center"
+          }
+        },
+        {
+          "id": "cover.meta",
+          "type": "metaLine",
+          "text": "{{basic.school}} · {{basic.grade}}",
+          "layout": {
+            "x": 97.66666666666663,
+            "y": 1252.3333333333333,
+            "w": 1048,
+            "h": 56,
+            "z": 14
+          },
+          "style": {
+            "size": 28,
+            "color": "secondary",
+            "align": "center"
+          }
+        },
+        {
+          "id": "cover.contacts",
+          "type": "contacts",
+          "layout": {
+            "x": 96,
+            "y": 1480,
+            "w": 1048,
+            "h": 130,
+            "z": 16
+          },
+          "items": [
+            {
+              "label": "父亲电话",
+              "value": "{{basic.father_phone}}"
+            },
+            {
+              "label": "母亲电话",
+              "value": "{{basic.mother_phone}}"
+            }
+          ]
+        },
+        {
+          "id": "cover.date",
+          "type": "date",
+          "text": "{{meta.today}}",
+          "layout": {
+            "x": 96,
+            "y": 1660,
+            "w": 1048,
+            "h": 50,
+            "z": 17
+          },
+          "style": {
+            "size": 22,
+            "color": "secondary",
+            "align": "center"
+          }
+        }
+      ]
+    },
+    "toc": {
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 48,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 156,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ],
+      "blocks": [
+        {
+          "id": "toc.title",
+          "type": "tocTitle",
+          "text": "目  录",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 90,
+            "z": 10
+          },
+          "style": {
+            "size": 48,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "toc.items",
+          "type": "repeat",
+          "source": "order",
+          "as": "key",
+          "layoutStepY": 100,
+          "block": {
+            "type": "tocItem",
+            "indexExpr": "index + 1",
+            "text": "{{titles[key]}}",
+            "layout": {
+              "x": 96,
+              "y": 240,
+              "w": 1048,
+              "h": 70,
+              "z": 12
+            },
+            "style": {
+              "size": 32,
+              "color": "text",
+              "align": "left"
+            },
+            "align": "left",
+            "size": 30
+          }
+        }
+      ]
+    },
+    "ending": {
+      "decor": [
+        {
+          "type": "rect",
+          "x": 570,
+          "y": 720,
+          "w": 100,
+          "h": 6,
+          "fill": "gold",
+          "z": 2
+        }
+      ],
+      "blocks": [
+        {
+          "id": "ending.title",
+          "type": "endingTitle",
+          "text": "感谢您的阅读",
+          "layout": {
+            "x": 96,
+            "y": 760,
+            "w": 1048,
+            "h": 90,
+            "z": 10
+          },
+          "style": {
+            "size": 40,
+            "weight": 600,
+            "color": "primary",
+            "align": "center"
+          }
+        },
+        {
+          "id": "ending.subtitle",
+          "type": "endingSubtitle",
+          "text": "您辛苦了！期待回信！",
+          "layout": {
+            "x": 96,
+            "y": 850,
+            "w": 1048,
+            "h": 70,
+            "z": 11
+          },
+          "style": {
+            "size": 26,
+            "color": "secondary",
+            "align": "center"
+          }
+        }
+      ]
+    }
+  },
+  "sections": {
+    "basic": {
+      "blocks": [
+        {
+          "id": "basic.title",
+          "type": "sectionTitle",
+          "text": "基本情况",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "basic.childHeading",
+          "type": "heading",
+          "text": "孩子信息",
+          "layout": {
+            "x": 96,
+            "y": 210,
+            "w": 1048,
+            "h": 44,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "basic.fields",
+          "type": "fields",
+          "columns": 2,
+          "labelWidth": 130,
+          "rowHeight": 52,
+          "empty": "（尚未填写孩子信息）",
+          "layout": {
+            "x": 96,
+            "y": 262,
+            "w": 1048,
+            "h": 260,
+            "z": 13
+          },
+          "items": [
+            {
+              "label": "姓名",
+              "value": "{{basic.name}}"
+            },
+            {
+              "label": "性别",
+              "value": "{{basic.gender}}"
+            },
+            {
+              "label": "出生日期",
+              "value": "{{basic.birth_date}}"
+            },
+            {
+              "label": "就读学校",
+              "value": "{{basic.school}}"
+            },
+            {
+              "label": "年级",
+              "value": "{{basic.grade}}"
+            },
+            {
+              "label": "家庭住址",
+              "value": "{{basic.address}}"
+            }
+          ]
+        },
+        {
+          "id": "basic.fatherHeading",
+          "type": "heading",
+          "text": "父亲信息",
+          "layout": {
+            "x": 96,
+            "y": 512,
+            "w": 1048,
+            "h": 44,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "basic.parentFields",
+          "type": "fields",
+          "columns": 2,
+          "labelWidth": 150,
+          "rowHeight": 52,
+          "empty": "（尚未填写父亲信息）",
+          "layout": {
+            "x": 96,
+            "y": 564,
+            "w": 1048,
+            "h": 120,
+            "z": 13
+          },
+          "items": [
+            {
+              "label": "父亲",
+              "value": "{{basic.father_name}} · {{basic.father_education}}"
+            },
+            {
+              "label": "父亲单位",
+              "value": "{{basic.father_company}}"
+            },
+            {
+              "label": "父亲电话",
+              "value": "{{basic.father_phone}}"
+            }
+          ]
+        },
+        {
+          "id": "basic.motherHeading",
+          "type": "heading",
+          "text": "母亲信息",
+          "layout": {
+            "x": 96,
+            "y": 720,
+            "w": 1048,
+            "h": 44,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "basic.motherFields",
+          "type": "fields",
+          "columns": 2,
+          "labelWidth": 150,
+          "rowHeight": 52,
+          "empty": "（尚未填写母亲信息）",
+          "layout": {
+            "x": 96,
+            "y": 772,
+            "w": 1048,
+            "h": 120,
+            "z": 13
+          },
+          "items": [
+            {
+              "label": "母亲",
+              "value": "{{basic.mother_name}} · {{basic.mother_education}}"
+            },
+            {
+              "label": "母亲单位",
+              "value": "{{basic.mother_company}}"
+            },
+            {
+              "label": "母亲电话",
+              "value": "{{basic.mother_phone}}"
+            }
+          ]
+        }
+      ],
+      "background": {
+        "type": "solid"
+      },
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    },
+    "study": {
+      "blocks": [
+        {
+          "id": "study.title",
+          "type": "sectionTitle",
+          "text": "学习成绩",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "study.table",
+          "type": "table",
+          "widths": [
+            300,
+            187,
+            187,
+            187,
+            187
+          ],
+          "headers": [
+            "学期",
+            "语文",
+            "数学",
+            "英语",
+            "综合"
+          ],
+          "rowsFrom": "study.rows",
+          "rows": [
+            [
+              "{{row.term}}",
+              "{{row.chinese}}",
+              "{{row.math}}",
+              "{{row.english}}",
+              "{{row.comprehensive}}"
+            ]
+          ],
+          "empty": "（尚未填写学习成绩）",
+          "layout": {
+            "x": 96,
+            "y": 220,
+            "w": 1048,
+            "h": 900,
+            "z": 12
+          },
+          "align": "left"
+        }
+      ],
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    },
+    "awards": {
+      "blocks": [
+        {
+          "id": "awards.title",
+          "type": "sectionTitle",
+          "text": "获奖情况",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "awards.items",
+          "type": "repeat",
+          "source": "selectedAwards",
+          "as": "award",
+          "columns": 2,
+          "perPage": 4,
+          "layoutStepX": 524,
+          "layoutStepY": 720,
+          "alignLast": "center",
+          "alignWidth": 1048,
+          "empty": "（尚未勾选奖状）",
+          "block": {
+            "type": "awardItem",
+            "asset": "{{award.thumb_fileid}}",
+            "frameStyle": "ink",
+            "frameGap": 12,
+            "frameLineWidth": 1.6,
+            "frameInset": 6,
+            "frameCorner": 20,
+            "frameColor": "primary",
+            "frameAccent": "gold",
+            "frameAlpha": 0.9,
+            "title": "{{award.title}}",
+            "meta": "{{award.level}} · {{award.award_date}}",
+            "layout": {
+              "x": 96,
+              "y": 230,
+              "w": 500,
+              "h": 700,
+              "z": 12
+            },
+            "align": "left"
+          }
+        }
+      ],
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    },
+    "parent": {
+      "blocks": [
+        {
+          "id": "parent.title",
+          "type": "sectionTitle",
+          "text": "家长寄语",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "parent.words.text",
+          "type": "paragraph",
+          "text": "{{parent.words}}",
+          "when": "{{parent.words}}",
+          "layout": {
+            "x": 96,
+            "y": 230,
+            "w": 1048,
+            "h": 790,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "color": "text"
+          }
+        },
+        {
+          "id": "parent.empty",
+          "type": "paragraph",
+          "text": "（尚未填写家长寄语）",
+          "when": "!{{parent.words}}",
+          "layout": {
+            "x": 96,
+            "y": 240,
+            "w": 1048,
+            "h": 80,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "color": "secondary"
+          }
+        }
+      ],
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    },
+    "letter": {
+      "blocks": [
+        {
+          "id": "letter.title",
+          "type": "sectionTitle",
+          "text": "自荐信",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "letter.content",
+          "type": "paragraph",
+          "text": "{{letter.content}}",
+          "empty": "（尚未填写自荐信）",
+          "indentChars": 2,
+          "indentFirst": false,
+          "layout": {
+            "x": 96,
+            "y": 230,
+            "w": 1048,
+            "h": 980,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "color": "text"
+          }
+        },
+        {
+          "id": "letter.signature",
+          "type": "signature",
+          "text": "—— {{basic.name}}",
+          "date": "{{meta.today}}",
+          "when": "{{letter.content}}",
+          "layout": {
+            "x": 96,
+            "y": 1240,
+            "w": 1048,
+            "h": 180,
+            "z": 13
+          },
+          "style": {
+            "size": 24,
+            "color": "secondary",
+            "align": "right"
+          }
+        }
+      ],
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    },
+    "recommend": {
+      "blocks": [
+        {
+          "id": "recommend.title",
+          "type": "sectionTitle",
+          "text": "班主任推荐信",
+          "layout": {
+            "x": 96,
+            "y": 80,
+            "w": 1048,
+            "h": 80,
+            "z": 10
+          },
+          "style": {
+            "size": 36,
+            "weight": 600,
+            "color": "primary",
+            "align": "left"
+          }
+        },
+        {
+          "id": "recommend.content",
+          "type": "paragraph",
+          "text": "{{recommend.content}}",
+          "empty": "（尚未填写班主任推荐信）",
+          "indentChars": 2,
+          "indentFirst": false,
+          "layout": {
+            "x": 96,
+            "y": 230,
+            "w": 1048,
+            "h": 980,
+            "z": 12
+          },
+          "style": {
+            "size": 26,
+            "color": "text"
+          }
+        },
+        {
+          "id": "recommend.signature",
+          "type": "signature",
+          "text": "—— {{basic.name}}班主任",
+          "date": "{{meta.today}}",
+          "when": "{{recommend.content}}",
+          "layout": {
+            "x": 96,
+            "y": 1240,
+            "w": 1048,
+            "h": 180,
+            "z": 13
+          },
+          "style": {
+            "size": 24,
+            "color": "secondary",
+            "align": "right"
+          }
+        }
+      ],
+      "decor": [
+        {
+          "type": "rect",
+          "x": 72,
+          "y": 84,
+          "w": 8,
+          "h": 40,
+          "fill": "primary",
+          "z": 2
+        },
+        {
+          "type": "rect",
+          "x": 96,
+          "y": 144,
+          "w": 64,
+          "h": 4,
+          "fill": "gold",
+          "z": 3
+        }
+      ]
+    }
+  }
+}

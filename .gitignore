@@ -1,0 +1,13 @@
+# 真实数据与运行时缓存，切勿提交
+data/
+data.bak/
+HomnorDesktop.exe.WebView2/
+
+# 构建产物
+HomnorDesktop.exe
+
+# WebView2 运行库二进制（构建前自备，见 README）
+lib/
+
+# 临时文件
+*.tmp_*
