@@ -76,10 +76,11 @@
    - `ref`：构建所用的分支或标签，留空则使用触发时所选的 ref；
    - `prerelease`：是否标记为预发布；
    - `notes`：更新说明，留空使用默认模板。
-3. 等待流程完成（约 1–3 分钟），到 Gitee 仓库 **Releases** 页面下载 `HomnorDesktop-vX.Y.Z.exe`（附 `.sha256` 校验文件）。
+3. 等待流程完成（约 1–3 分钟），到 Gitee 仓库 **Releases** 页面下载 `HomnorDesktop-vX.Y.Z.zip`，解压后运行里面的 exe（zip 内附 `.sha256` 校验文件；Release 页面另有单独的 `.sha256` 文件可下载）。
 
 说明：
 
+- 发布产物打包为 zip，避免直接下载 exe 时 Windows 的下载限制；若解压后仍提示受保护，右键 exe → 属性 → 勾选“解除锁定”。
 - 工作流会自动从 NuGet 下载 WebView2 SDK（当前固定 `1.0.4370.26`）补全 `lib/webview2`，无需本地准备。
 - 同名 tag 在 Gitee 不存在时会自动创建（基于所构建提交，失败则回退到 `main`）；同 tag 已有的 Release 会被删除重建，可安全重跑。
 - Gitee 流水线页面无法直接触发 GitHub Actions；如需“在 Gitee 页面点一下就发版”，可再单独配置一个 Gitee Go 触发器来调用本工作流。

@@ -61,10 +61,10 @@ jobs:
               '',
               '- 适用系统：Windows 10 / 11（x64、arm64）',
               '- 运行环境：需安装 Microsoft Edge WebView2 Runtime（主流系统已内置，缺失时程序会提示）',
-              "- 产物：``HomnorDesktop-$tag.exe``，单文件，下载后双击即可使用",
-              "- 校验文件：``HomnorDesktop-$tag.exe.sha256``",
+              "- 产物：``HomnorDesktop-$tag.zip``，内含 exe 与 sha256 校验文件；下载 zip 后解压运行",
+              "- 校验文件：``HomnorDesktop-$tag.exe.sha256``（zip 内已包含）",
               '',
-              '首次使用：通过界面打开小程序导出的数据 ZIP，或直接使用 exe 同目录下的 data/ 目录。'
+              '首次使用：通过界面打开小程序导出的数据 ZIP；数据保存在 %APPDATA%\\Homnor\\data\\。若 Windows 提示受保护，右键 exe → 属性 → 解除锁定。'
             )
             $notes = $lines -join "`n"
           }
@@ -129,7 +129,10 @@ jobs:
           Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'HomnorDesktop.exe') -Destination (Join-Path $dist $name) -Force
           $hash = (Get-FileHash -Path (Join-Path $dist $name) -Algorithm SHA256).Hash
           [IO.File]::WriteAllText((Join-Path $dist "$name.sha256"), "$hash  $name`n", [Text.ASCIIEncoding]::new())
-          "ASSET_EXE=$(Join-Path $dist $name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $zipName = "HomnorDesktop-$tag.zip"
+          $zipPath = Join-Path $dist $zipName
+          Compress-Archive -Path (Join-Path $dist $name), (Join-Path $dist "$name.sha256") -DestinationPath $zipPath -Force
+          "ASSET_ZIP=$zipPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ASSET_SHA=$(Join-Path $dist "$name.sha256")" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Get-ChildItem $dist | Select-Object Name, Length
 
@@ -206,8 +209,8 @@ jobs:
           $releaseUrl = if ($release.html_url) { $release.html_url } else { "https://gitee.com/$owner/$repo/releases" }
           Write-Host "Release 已创建：$releaseUrl（id=$($release.id)）"
 
-          # 4) 上传附件（exe 与 sha256 校验文件）
-          foreach ($file in @($env:ASSET_EXE, $env:ASSET_SHA)) {
+          # 4) 上传附件（zip 包与 sha256 校验文件）
+          foreach ($file in @($env:ASSET_ZIP, $env:ASSET_SHA)) {
             $resp = curl.exe -s -X POST "$base/releases/$($release.id)/attach_files" -F "access_token=$token" -F "file=@$file"
             if ($LASTEXITCODE -ne 0 -or "$resp" -match '"error_code"|"error"') { throw "上传附件失败：$file`n$resp" }
             Write-Host "已上传 $(Split-Path $file -Leaf)"
