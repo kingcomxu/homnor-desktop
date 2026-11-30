@@ -147,17 +147,36 @@ jobs:
           $tag = $env:TAG
           $notes = Get-Content -Raw -Path $env:NOTES_FILE
 
+          function Get-Detail($err) {
+            if ($err.ErrorDetails -and $err.ErrorDetails.Message) { return " | $($err.ErrorDetails.Message)" }
+            return ''
+          }
+
+          # 0) 校验 Gitee main 是否包含本次构建提交（防止 tag / Release 落到旧代码）
+          try {
+            $branch = Invoke-RestMethod -Uri "$base/branches/main?access_token=$token" -Method Get
+            $remoteSha = if ($branch.commit) { $branch.commit.id } else { '' }
+            if ($remoteSha -and $remoteSha -ne $env:GITHUB_SHA) {
+              Write-Warning "Gitee main 最新提交为 $remoteSha，与本次构建提交 $($env:GITHUB_SHA) 不一致；请先 git push origin main，否则发布内容与源码会脱节。"
+            }
+          } catch {
+            Write-Host "获取 Gitee main 信息失败，跳过一致性校验：$($_.Exception.Message)"
+          }
+
           # 1) 确保 Gitee 上存在同名 tag（已存在时创建接口会报错，忽略后继续）
+          $tagCreated = $false
           foreach ($refs in @($env:GITHUB_SHA, 'main')) {
             try {
               Invoke-RestMethod -Uri "$base/tags" -Method Post -ContentType 'application/x-www-form-urlencoded' `
                 -Body @{ access_token = $token; refs = $refs; tag_name = $tag; tag_message = "Release $tag" } | Out-Null
+              $tagCreated = $true
               Write-Host "已在 Gitee 创建标签 $tag（refs=$refs）"
               break
             } catch {
-              Write-Host "refs=$refs 创建标签失败（可能标签已存在）：$($_.Exception.Message)"
+              Write-Host "refs=$refs 创建标签失败（可能标签已存在）：$($_.Exception.Message)$(Get-Detail $_)"
             }
           }
+          if (-not $tagCreated) { Write-Warning '未能在 Gitee 创建标签，仍继续尝试创建 Release。' }
 
           # 2) 若该 tag 已有 Release，先删除，保证同一 tag 可重复发版
           try {
@@ -170,27 +189,31 @@ jobs:
             Write-Host '没有已存在的 Release，跳过删除。'
           }
 
-          # 3) 创建 Release
+          # 3) 创建 Release（token 放 query，避免 JSON body 中的 token 不被识别）
           $payload = @{
-            access_token     = $token
             tag_name         = $tag
             name             = "家有奖状桌面端 $tag"
             body             = $notes
             prerelease       = ($env:PRERELEASE -eq 'true')
             target_commitish = 'main'
           } | ConvertTo-Json -Depth 5
-          $release = Invoke-RestMethod -Uri "$base/releases" -Method Post -Body $payload -ContentType 'application/json; charset=utf-8'
+          try {
+            $release = Invoke-RestMethod -Uri "$base/releases?access_token=$token" -Method Post -Body $payload -ContentType 'application/json; charset=utf-8'
+          } catch {
+            Write-Host "创建 Release 失败：$($_.Exception.Message)$(Get-Detail $_)"
+            throw
+          }
           $releaseUrl = if ($release.html_url) { $release.html_url } else { "https://gitee.com/$owner/$repo/releases" }
           Write-Host "Release 已创建：$releaseUrl（id=$($release.id)）"
 
           # 4) 上传附件（exe 与 sha256 校验文件）
           foreach ($file in @($env:ASSET_EXE, $env:ASSET_SHA)) {
             $resp = curl.exe -s -X POST "$base/releases/$($release.id)/attach_files" -F "access_token=$token" -F "file=@$file"
-            if ($LASTEXITCODE -ne 0) { throw "上传附件失败：$file`n$resp" }
+            if ($LASTEXITCODE -ne 0 -or "$resp" -match '"error_code"|"error"') { throw "上传附件失败：$file`n$resp" }
             Write-Host "已上传 $(Split-Path $file -Leaf)"
           }
 
           # 5) 验证产物已挂到 Release
           $check = Invoke-RestMethod -Uri "$base/releases/tags/$tag`?access_token=$token" -Method Get
-          Write-Host "Release 附件："
+          Write-Host 'Release 附件：'
           $check.assets | ForEach-Object { Write-Host "  - $($_.name) ($($_.size) bytes)" }
