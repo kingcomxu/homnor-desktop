@@ -63,7 +63,7 @@ internal class WebViewMainForm : Form
             return;
         }
         _tab = Math.Max(0, Math.Min(3, _initialTab));
-        _dataRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+        _dataRoot = AppPaths.PrepareDataRoot();
         string error = DataStore.Validate(_dataRoot);
         if (error == null)
         {
@@ -99,7 +99,10 @@ internal class WebViewMainForm : Form
         };
         try
         {
-            await _web.EnsureCoreWebView2Async(null);
+            string userData = AppPaths.WebView2Root;
+            Directory.CreateDirectory(userData);
+            CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(null, userData);
+            await _web.EnsureCoreWebView2Async(environment);
         }
         catch (Exception ex)
         {
@@ -509,7 +512,7 @@ internal class WebViewMainForm : Form
             string error = null;
             try
             {
-                string target = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+                string target = AppPaths.PrepareDataRoot();
                 DataStore.ImportZips(archives, target, true);
                 DataStore store = new DataStore();
                 store.LoadFolder(target);

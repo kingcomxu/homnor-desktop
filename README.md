@@ -35,18 +35,20 @@
 
 ## 运行
 
-双击 `HomnorDesktop.exe`。首次使用可通过界面打开小程序导出的数据 ZIP，或直接使用 exe 同目录下的 `data/` 目录。
+双击 `HomnorDesktop.exe`。首次使用可通过界面打开小程序导出的数据 ZIP。
+
+程序数据存放在 `%APPDATA%\Homnor\data\`，WebView2 用户数据存放在 `%APPDATA%\Homnor\WebView2\`，不再写入 exe 所在目录。首次运行会自动把 exe 同目录旧 `data/` 的内容复制过去（不覆盖已有文件；原目录保留，确认无误后可自行删除）。旧的 `HomnorDesktop-*.exe.WebView2` 目录只是浏览器缓存，可直接删除。
 
 ## 目录结构
 
 - `src/`：C# 源码与前端资源（`web/index.html`、模板、图标等）
 - `build.ps1`：编译脚本
 - `lib/`：WebView2 运行库（不入库，构建前自备）
-- `data/`：运行数据（不入库）
+- `%APPDATA%\Homnor\data\`：运行数据（不入库）
 
 ## 隐私说明
 
-`data/` 目录包含真实照片、证件与结构化个人信息，**不随本仓库分发**，请自行妥善保管，切勿提交到任何公开仓库。
+`%APPDATA%\Homnor\data\` 目录包含真实照片、证件与结构化个人信息，**不随本仓库分发**，请自行妥善保管。备份或迁移时只需处理这个目录。
 
 ## 自动构建与发布（Gitee Release）
 

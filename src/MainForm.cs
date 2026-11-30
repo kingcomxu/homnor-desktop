@@ -175,7 +175,7 @@ internal class MainForm : Form
 
         BuildUi();
         BuildWorker();
-        _dataRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+        _dataRoot = AppPaths.PrepareDataRoot();
         SetTab(0);
         if (!String.IsNullOrEmpty(initialZip) && File.Exists(initialZip))
         {
