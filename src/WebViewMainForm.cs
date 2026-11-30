@@ -466,8 +466,13 @@ internal class WebViewMainForm : Form
             if (remark.Length > 0) lines.Add("备注：" + remark);
             string ocr = J.Str(J.Get(award, "raw_text"));
             if (ocr.Trim().Length == 0) ocr = null;
+            byte[] original = null;
+            string originalId = J.Str(J.Get(award, "original_fileid"));
+            string shownId = PickFile(J.Str(J.Get(award, "image_fileid")), J.Str(J.Get(award, "thumb_fileid")));
+            if (!String.IsNullOrEmpty(originalId) && originalId != shownId)
+                original = _store.GetBytes(originalId);
             ImageViewerForm viewer = new ImageViewerForm("奖状详情", "奖状库", lines.ToArray(), bytes,
-                SafeFileName(title) + ".jpg", ocr);
+                SafeFileName(title) + ".jpg", ocr, original, SafeFileName(title) + "_原图.jpg");
             viewer.ShowDialog(this);
             return;
         }

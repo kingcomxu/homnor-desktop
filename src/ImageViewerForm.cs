@@ -7,12 +7,16 @@ internal class ImageViewerForm : Form
 {
     private readonly byte[] _bytes;
     private readonly string _suggested;
+    private readonly byte[] _originalBytes;
+    private readonly string _originalSuggested;
 
     public ImageViewerForm(string title, string subtitle, string[] lines, byte[] bytes, string suggested,
-        string ocrText = null)
+        string ocrText = null, byte[] originalBytes = null, string originalSuggested = null)
     {
         _bytes = bytes;
         _suggested = suggested;
+        _originalBytes = (originalBytes != null && originalBytes.Length > 0) ? originalBytes : null;
+        _originalSuggested = String.IsNullOrEmpty(originalSuggested) ? suggested : originalSuggested;
         bool hasOcr = !String.IsNullOrEmpty(ocrText);
         int footHeight = hasOcr ? 246 : 118;
         Text = title;
@@ -136,12 +140,28 @@ internal class ImageViewerForm : Form
         close.ForeColor = Color.FromArgb(44, 62, 107);
         close.Click += delegate { DialogResult = DialogResult.OK; Close(); };
         foot.Controls.Add(close);
+        Button saveOriginal = null;
+        if (_originalBytes != null)
+        {
+            saveOriginal = new Button();
+            saveOriginal.Text = "保存原图";
+            saveOriginal.Size = new Size(100, 36);
+            saveOriginal.Location = new Point(0, 18);
+            saveOriginal.FlatStyle = FlatStyle.Flat;
+            saveOriginal.FlatAppearance.BorderSize = 0;
+            saveOriginal.BackColor = Color.FromArgb(44, 62, 107);
+            saveOriginal.ForeColor = Color.White;
+            saveOriginal.Click += SaveOriginal_Click;
+            foot.Controls.Add(saveOriginal);
+        }
         save.BringToFront();
         close.BringToFront();
+        if (saveOriginal != null) saveOriginal.BringToFront();
         root.Controls.Add(foot, 0, 2);
         Action layout = delegate {
             save.Left = foot.ClientSize.Width - 164;
             close.Left = foot.ClientSize.Width - 270;
+            if (saveOriginal != null) saveOriginal.Left = foot.ClientSize.Width - 382;
             if (ocrBox != null)
             {
                 ocrBox.Width = Math.Max(200, foot.ClientSize.Width - 180);
@@ -154,14 +174,24 @@ internal class ImageViewerForm : Form
 
     private void Save_Click(object sender, EventArgs e)
     {
+        SaveBytes(_bytes, _suggested, "图片");
+    }
+
+    private void SaveOriginal_Click(object sender, EventArgs e)
+    {
+        SaveBytes(_originalBytes, _originalSuggested, "原图");
+    }
+
+    private void SaveBytes(byte[] data, string suggested, string label)
+    {
         SaveFileDialog dialog = new SaveFileDialog();
         dialog.Filter = "图片文件 (*.jpg;*.png)|*.jpg;*.png|所有文件 (*.*)|*.*";
-        dialog.FileName = _suggested;
+        dialog.FileName = suggested;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            File.WriteAllBytes(dialog.FileName, _bytes);
-            MessageBox.Show(this, "图片已保存：\n" + dialog.FileName, "保存成功");
+            File.WriteAllBytes(dialog.FileName, data);
+            MessageBox.Show(this, label + "已保存：\n" + dialog.FileName, "保存成功");
         }
         catch (Exception ex)
         {

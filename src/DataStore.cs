@@ -180,6 +180,7 @@ internal class DataStore
             string label = LabelOf("awards", row, i);
             AddPlan(plans, J.Str(J.Get(row, "image_fileid")), dir + "/奖状", label, "awards_" + (i + 1));
             AddPlan(plans, J.Str(J.Get(row, "thumb_fileid")), dir + "/奖状缩略图", label, "awards_" + (i + 1));
+            AddPlan(plans, J.Str(J.Get(row, "original_fileid")), dir + "/奖状原图", label, "awards_" + (i + 1));
         }
         for (int i = 0; i < _documents.Length; i++)
         {
